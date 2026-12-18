@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if item else 'Add' }} application · CareerTrack{% endblock %}
+{% block content %}
+<div class="content-head">
+  <div><p class="eyebrow">APPLICATION DETAILS</p><h1>{{ 'Edit application' if item else 'Add an application' }}</h1><p class="muted">Keep the details accurate so your dashboard stays useful.</p></div>
+  <a class="btn btn-quiet" href="{{ url_for('dashboard') }}">← Back to dashboard</a>
+</div>
+<section class="panel form-panel">
+  <form method="post" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Company name *<input name="company" required maxlength="120" value="{{ item.company if item else '' }}" placeholder="e.g. Acme Technologies"></label>
+    <label>Job role *<input name="role" required maxlength="120" value="{{ item.role if item else '' }}" placeholder="e.g. Python Developer"></label>
+    <label>Application date *<input type="date" name="applied_on" required value="{{ item.applied_on if item else today }}"></label>
+    <label>Status<select name="status">{% for status in statuses %}<option {% if item and item.status == status %}selected{% elif not item and status == 'Applied' %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></label>
+    <label>Location<input name="location" maxlength="120" value="{{ item.location if item else '' }}" placeholder="e.g. Remote / Delhi"></label>
+    <label>Job type<select name="job_type">{% for kind in ['Full-time','Internship','Part-time','Contract'] %}<option {% if item and item.job_type == kind %}selected{% elif not item and kind == 'Full-time' %}selected{% endif %}>{{ kind }}</option>{% endfor %}</select></label>
+    <label class="wide">Job posting URL<input type="url" name="job_url" value="{{ item.job_url if item else '' }}" placeholder="https://company.com/careers/role"></label>
+    <label class="wide">Notes<textarea name="notes" rows="4" maxlength="2000" placeholder="Recruiter contact, next steps, interview notes...">{{ item.notes if item else '' }}</textarea></label>
+    <div class="wide form-actions"><button class="btn btn-primary">{{ 'Save changes' if item else 'Save application' }}</button><a class="btn btn-quiet" href="{{ url_for('dashboard') }}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

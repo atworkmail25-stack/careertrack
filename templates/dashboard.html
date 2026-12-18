@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · CareerTrack{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>{% endblock %}
+{% block content %}
+<section class="content-head">
+  <div><p class="eyebrow">YOUR CAREER WORKSPACE</p><h1>Application dashboard</h1><p class="muted">A clear view of every opportunity you're pursuing.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('add_application') }}">＋ Add application</a>
+</section>
+<section class="metrics">
+  <article class="metric"><span>Total applications</span><strong>{{ totals.total or 0 }}</strong><small>All opportunities tracked</small></article>
+  <article class="metric"><span>Interviews</span><strong>{{ totals.interviews or 0 }}</strong><small>Conversations in progress</small></article>
+  <article class="metric"><span>Offers</span><strong>{{ totals.offers or 0 }}</strong><small>Potential wins</small></article>
+  <article class="metric"><span>Rejected</span><strong>{{ totals.rejected or 0 }}</strong><small>Keep moving forward</small></article>
+</section>
+<section class="dashboard-grid">
+  <article class="panel chart-panel"><div class="panel-heading"><div><h2>Application pipeline</h2><p class="muted">Your applications by current status</p></div></div>
+    {% if totals.total %}<div class="chart-wrap"><canvas id="statusChart" aria-label="Applications by status"></canvas></div>
+    {% else %}<div class="empty-chart"><span>◌</span><p>Your chart will appear after you add an application.</p></div>{% endif %}
+  </article>
+  <article class="panel tip-panel"><p class="eyebrow">A SMALL HABIT</p><h2>Follow up thoughtfully</h2><p class="muted">Record the next action in the notes field, such as checking an application status or preparing for an interview.</p><div class="tip-icon">↗</div></article>
+</section>
+<section class="panel applications-panel">
+  <div class="panel-heading"><div><h2>Your applications</h2><p class="muted">{{ applications|length }} result(s) shown</p></div></div>
+  <form method="get" class="filters">
+    <input name="q" value="{{ q }}" placeholder="Search company, role or location..." aria-label="Search applications">
+    <select name="status" aria-label="Filter by status"><option value="">All statuses</option>{% for s in statuses %}<option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+    <button class="btn btn-dark">Apply filters</button>
+    {% if q or selected_status %}<a class="btn btn-quiet" href="{{ url_for('dashboard') }}">Clear</a>{% endif %}
+  </form>
+  {% if applications %}
+  <div class="table-wrap"><table><thead><tr><th>Company & role</th><th>Applied</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  {% for item in applications %}
+    <tr>
+      <td><strong>{{ item.company }}</strong><span class="subline">{{ item.role }}{% if item.location %} · {{ item.location }}{% endif %}</span>{% if item.job_url %}<a class="job-link" href="{{ item.job_url }}" target="_blank" rel="noopener noreferrer">View job ↗</a>{% endif %}</td>
+      <td>{{ item.applied_on }}</td><td>{{ item.job_type }}</td>
+      <td><span class="status status-{{ item.status|lower }}">{{ item.status }}</span></td>
+      <td><div class="actions"><a class="text-link" href="{{ url_for('edit_application', app_id=item.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('delete_application', app_id=item.id) }}" onsubmit="return confirm('Delete this application?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="delete-link">Delete</button></form></div></td>
+    </tr>
+  {% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><div class="empty-icon">＋</div><h3>No applications found</h3><p class="muted">{% if q or selected_status %}Try changing your search or filters.{% else %}Add your first job application to start tracking your progress.{% endif %}</p><a class="btn btn-primary" href="{{ url_for('add_application') }}">Add your first application</a></div>{% endif %}
+</section>
+{% if totals.total %}
+<script>
+const labels = {{ chart_labels|tojson }};
+const values = {{ chart_values|tojson }};
+new Chart(document.getElementById('statusChart'), {
+  type: 'doughnut',
+  data: { labels, datasets: [{ data: values, backgroundColor: ['#4f6bed','#e4a63b','#28a879','#6f7d91','#d86b72'], borderWidth: 0, hoverOffset: 5 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, cutout: '68%' }
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Create account · CareerTrack{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="auth-card">
+    <p class="eyebrow">GET ORGANIZED</p><h1>Create your account</h1>
+    <p class="muted">Your personal job-search workspace.</p>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Your name<input name="name" required maxlength="80" autocomplete="name" placeholder="Your name"></label>
+      <label>Email address<input type="email" name="email" required maxlength="150" autocomplete="email" placeholder="you@example.com"></label>
+      <label>Password<input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label>
+      <button class="btn btn-primary full">Create account</button>
+    </form>
+    <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+  </div>
+</section>
+{% endblock %}
